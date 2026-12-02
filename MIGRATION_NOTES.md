@@ -234,7 +234,7 @@ Assessment of the other libraries named in the task (all kept, versions unchange
 
 - `net.sf.ehcache:ehcache-core` 2.3.1 — no JDK-internal API use; cache managers start on JDK 17 (see boot log).
 - `org.apache.tiles:*` 2.2.2, `javax.servlet:jstl` 1.2 — plain Servlet/JSP 2.x API, rendered correctly on Tomcat 8.5 / JDK 17 (login, main and dashboard pages).
-- `commons-fileupload` 1.2.2 — pure Servlet API, Java 17 compatible; a version bump would be a security change, out of scope.
+- `commons-fileupload` 1.2.2 — pure Servlet API, Java 17 compatible (bumped to 1.5 in Phase 5).
 - `yuicompressor` 2.3.6 — packaged library only, no Java 17 issue.
 - Pre-existing duplicates kept as on `master` (same jars in the JDK 8 WAR): `bcprov/bcmail-jdk14` 138 + 1.38 (itext 2.1.7), `saxon` 8.7 + 9.1.0.8, `stax-api-1.0.1` (jettison 1.1; its `javax.xml.stream` classes are shadowed by the JDK `java.xml` module at runtime).
 
@@ -289,3 +289,17 @@ BUILD SUCCESS for all 58 reactor projects, 823 tests / 0 failures / 0 errors / 3
 AspectJ 1.9.24 agent and `--add-opens`, Tomcat start on JDK 17 (`Server startup in 23222 ms`), `admin` login, dashboard
 (13 buttons, chart area, orders kanban), navigation via a dashboard button and the menu to Technologies, Products and
 Production orders. Uses the PostgreSQL fixture described in Phase 3. Stills: [`docs/screenshots/`](docs/screenshots/).
+
+## Phase 5 — follow-ups (parallel build, dependencies, bug fixes, Tomcat 9)
+
+| Area | Change |
+|---|---|
+| Parallel build | `.mvn/maven.config` = `-T1C`; Surefire `forkCount=${surefire.forkCount}` (default `1C`), `reuseForks=true`. |
+| Plugins | `maven-war-plugin` 3.4.0, `maven-dependency-plugin` 3.7.0 pinned in `pluginManagement`; compiler `-Xlint:removal` with `showWarnings`. |
+| Annotations | `javax.annotation:javax.annotation-api:1.3.2` → `jakarta.annotation:jakarta.annotation-api:1.3.5` (same `javax.annotation` package). |
+| `mes-application` | duplicate `mes-plugins-deliveries-min-state` removed; `ehcache-core:2.3.1` → `net.sf.ehcache:ehcache:2.10.9.2`; `commons-fileupload` 1.2.2 → 1.5; PostgreSQL JDBC 42.3.3 → 42.7.4 (`postgres.version`). cglib stays on `cglib:cglib:3.3.0` + managed ASM 9.7.1 instead of `cglib-nodep` (its repackaged ASM 7.1 cannot read Java 17 class files). |
+| Tomcat package | `-Ptomcat` replaces the Tomcat 8.5.12 binaries bundled by `qcadoo-maven-plugin` with Apache Tomcat 9.0.124 (`org.apache.tomcat:tomcat:tar.gz`), keeping the qcadoo `conf/` and `qcadoo/` files. `setenv.bat` now gets the same AspectJ weaver path and `--add-opens` as `setenv.sh`. The generated scripts contain no `UseConcMarkSweepGC` / `PermSize` options (`-XX:MaxMetaspaceSize=256m` only). |
+| `SectionHooks` / `SectionHooksBPC` | unit check compares the section with **every other** section of the parent (current section filtered out by id), null-safe via `Objects.equals`; 9 unit tests each. |
+| Date formatting | shared `SimpleDateFormat` fields in PDF/XLS reports (`DeliveryReportPdf`, `OrderReportPdf`, `DeliveredProductLabelsReportPdf`, `OfferReportPdf`, `RequestForQuotationReportPdf`, `MaterialRequirementCoverage*ReportPdf*`, `PPSReportXlsService`) and the static ones in `SourceCostReportsListeners` / `WorkerCostsReportController` replaced by immutable `DateTimeFormatter`; unused field removed from `PalletNumberReportPdf`. |
+| Removed APIs | `-Xlint:removal` reported only `new Integer(int)` in `OperationWorkTimeServiceTest` (fixed). No `SecurityManager`, `Thread.stop`, `finalize()` or other boxed-constructor usage in the sources. |
+| Tiles 2.2.2 / YUI Compressor 2.3.6 | kept. Tiles renders the login and application pages on Tomcat 9 / JDK 17. No MES source calls YUI Compressor directly; it is packaged for the Qcadoo view layer and the WAR boots with it. |
