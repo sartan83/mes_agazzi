@@ -6,7 +6,7 @@ import com.qcadoo.model.api.DataDefinition;
 import com.qcadoo.model.api.Entity;
 import org.springframework.stereotype.Component;
 
-import java.util.List;
+import java.util.Objects;
 
 @Component
 public class SectionHooks {
@@ -16,18 +16,25 @@ public class SectionHooks {
     }
 
     private boolean checkSectionUnit(final DataDefinition sectionDD, final Entity section) {
-        List<Entity> sections = section.getBelongsToField(SectionFields.OPERATION_PRODUCT_IN_COMPONENT).getHasManyField(OperationProductInComponentFields.SECTIONS);
-        if (!sections.isEmpty()) {
-            String unit = section.getStringField(SectionFields.UNIT);
-            Entity firstSection = sections.get(0);
+        Entity parent = section.getBelongsToField(SectionFields.OPERATION_PRODUCT_IN_COMPONENT);
 
-            if (!unit.equals(firstSection.getStringField(SectionFields.UNIT))
-                    && !(firstSection.getId().equals(section.getId()) && sections.size() == 1)) {
-                section.addError(sectionDD.getField(SectionFields.UNIT), "technologies.section.unit.error.differentUnits");
-
-                return false;
-            }
+        if (Objects.isNull(parent)) {
+            return true;
         }
+
+        String unit = section.getStringField(SectionFields.UNIT);
+        Long sectionId = section.getId();
+
+        boolean hasDifferentUnit = parent.getHasManyField(OperationProductInComponentFields.SECTIONS).stream()
+                .filter(otherSection -> Objects.isNull(sectionId) || !sectionId.equals(otherSection.getId()))
+                .anyMatch(otherSection -> !Objects.equals(unit, otherSection.getStringField(SectionFields.UNIT)));
+
+        if (hasDifferentUnit) {
+            section.addError(sectionDD.getField(SectionFields.UNIT), "technologies.section.unit.error.differentUnits");
+
+            return false;
+        }
+
         return true;
     }
 
