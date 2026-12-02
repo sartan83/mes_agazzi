@@ -45,7 +45,6 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -64,8 +63,6 @@ public class PalletNumberReportPdf extends ReportPdfView {
     @Autowired
     private PalletNumbersService palletNumbersService;
 
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateUtils.L_DATE_TIME_FORMAT,
-            LocaleContextHolder.getLocale());
 
     @Override
     protected final void addTitle(final Document document, final Locale locale) {

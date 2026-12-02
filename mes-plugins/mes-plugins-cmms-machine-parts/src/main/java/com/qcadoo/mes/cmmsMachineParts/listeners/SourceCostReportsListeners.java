@@ -10,13 +10,16 @@ import com.qcadoo.view.api.components.FormComponent;
 import com.qcadoo.view.constants.QcadooViewConstants;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 @Service
 public class SourceCostReportsListeners {
 
-    private static final SimpleDateFormat df = new SimpleDateFormat(DateUtils.L_DATE_FORMAT);
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DateUtils.L_DATE_FORMAT)
+            .withZone(ZoneId.systemDefault());
 
     public void generateReport(final ViewDefinitionState view, final ComponentState state, final String args[]) {
         FormComponent form = (FormComponent) view.getComponentByReference(QcadooViewConstants.L_FORM);
@@ -62,7 +65,7 @@ public class SourceCostReportsListeners {
     }
 
     private void generateWorkerCostsReport(ViewDefinitionState view, Entity sourceCost, Date dateFrom, Date dateTo) {
-        String url = "/cmmsMachineParts/workerCosts.xls?sourceCost=" + (sourceCost == null ? "" : sourceCost.getId()) + "&dateFrom=" + df.format(dateFrom) + "&dateTo=" + df.format(dateTo);
+        String url = "/cmmsMachineParts/workerCosts.xls?sourceCost=" + (sourceCost == null ? "" : sourceCost.getId()) + "&dateFrom=" + DATE_FORMATTER.format(Instant.ofEpochMilli(dateFrom.getTime())) + "&dateTo=" + DATE_FORMATTER.format(Instant.ofEpochMilli(dateTo.getTime()));
         view.redirectTo(url, true, false);
     }
 }

@@ -39,10 +39,12 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Map;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 import static com.google.common.base.Preconditions.checkState;
 
@@ -61,8 +63,8 @@ public class MaterialRequirementCoverageReportPdf extends ReportPdfView {
     @Autowired
     private PdfHelper pdfHelper;
 
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateUtils.L_DATE_TIME_FORMAT,
-            LocaleContextHolder.getLocale());
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(DateUtils.L_DATE_TIME_FORMAT, LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
     @Override
     protected Document newDocument() {
@@ -96,7 +98,7 @@ public class MaterialRequirementCoverageReportPdf extends ReportPdfView {
     }
 
     private String getStringFromDate(final Date date) {
-        return simpleDateFormat.format(date);
+        return dateTimeFormatter.format(Instant.ofEpochMilli(date.getTime()));
     }
 
     @Override

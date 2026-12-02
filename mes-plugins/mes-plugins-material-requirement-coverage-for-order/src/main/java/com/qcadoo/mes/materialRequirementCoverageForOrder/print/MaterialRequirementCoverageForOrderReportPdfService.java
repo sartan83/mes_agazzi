@@ -47,11 +47,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 @Service
 public class MaterialRequirementCoverageForOrderReportPdfService extends PdfDocumentService {
@@ -80,8 +82,8 @@ public class MaterialRequirementCoverageForOrderReportPdfService extends PdfDocu
     @Autowired
     private ParameterService parameterService;
 
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateUtils.L_DATE_TIME_FORMAT,
-            LocaleContextHolder.getLocale());
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(DateUtils.L_DATE_TIME_FORMAT, LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
     @Override
     protected void buildPdfContent(final Document document, final Entity materialRequirementCoverage, final Locale locale)
@@ -323,7 +325,7 @@ public class MaterialRequirementCoverageForOrderReportPdfService extends PdfDocu
     }
 
     private String getStringFromDate(final Date date) {
-        return simpleDateFormat.format(date);
+        return dateTimeFormatter.format(Instant.ofEpochMilli(date.getTime()));
     }
 
     @Override

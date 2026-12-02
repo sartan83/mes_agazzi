@@ -26,12 +26,14 @@ package com.qcadoo.mes.deliveries.print;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -96,8 +98,8 @@ public class DeliveryReportPdf extends ReportPdfView {
     @Autowired
     private NumberService numberService;
 
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateUtils.L_DATE_TIME_FORMAT,
-            LocaleContextHolder.getLocale());
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(DateUtils.L_DATE_TIME_FORMAT, LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
     @Override
     protected String addContent(final Document document, final Map<String, Object> model, final Locale locale,
@@ -420,7 +422,7 @@ public class DeliveryReportPdf extends ReportPdfView {
     }
 
     private String getStringFromDate(final Date date) {
-        return simpleDateFormat.format(date);
+        return dateTimeFormatter.format(Instant.ofEpochMilli(date.getTime()));
     }
 
     public List<String> getUsedColumnsInDeliveryReport(final Entity delivery) {

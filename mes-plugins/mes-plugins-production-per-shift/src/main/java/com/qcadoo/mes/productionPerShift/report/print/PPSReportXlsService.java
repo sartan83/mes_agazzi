@@ -57,16 +57,19 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Service
 public class PPSReportXlsService extends XlsDocumentService {
 
-    private final DateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd", LocaleContextHolder.getLocale());
+    private final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd", LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
-    private final DateFormat UPDATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd", LocaleContextHolder.getLocale());
+    private final DateTimeFormatter UPDATE_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd", LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
     @Autowired
     private TranslationService translationService;
@@ -182,7 +185,7 @@ public class PPSReportXlsService extends XlsDocumentService {
         for (DateTime day : days) {
             HSSFCell cellDay = headerProductionLine.createCell(columnNumber);
             cellDay.setCellValue(translationService.translate(PPSReportConstants.COLUMN_HEADER_DAY, locale,
-                    DATE_FORMAT.format(new Date(day.getMillis()))));
+                    DATE_FORMAT.format(Instant.ofEpochMilli(day.getMillis()))));
 
             cellDay.setCellStyle(styleContainer.getStyles().get(PPSReportXlsStyleContainer.I_HeaderStyle2));
 
@@ -221,7 +224,7 @@ public class PPSReportXlsService extends XlsDocumentService {
         HSSFRow row = sheet.createRow(1);
 
         HSSFCell updateDateCell = row.createCell(0);
-        updateDateCell.setCellValue(UPDATE_FORMAT.format(report.getDateField(PPSReportFields.UPDATE_DATE)));
+        updateDateCell.setCellValue(UPDATE_FORMAT.format(Instant.ofEpochMilli(report.getDateField(PPSReportFields.UPDATE_DATE).getTime())));
 
         HSSFCell authorCell = row.createCell(2);
         authorCell.setCellValue(ppsReportXlsHelper.getDocumentAuthor(report.getStringField(PPSReportFields.CREATE_USER)));

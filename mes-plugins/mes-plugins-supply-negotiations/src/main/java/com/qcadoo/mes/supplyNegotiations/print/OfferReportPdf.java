@@ -33,9 +33,11 @@ import static com.qcadoo.mes.supplyNegotiations.constants.RequestForQuotationFie
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -99,8 +101,8 @@ public class OfferReportPdf extends ReportPdfView {
     @Autowired
     private NumberService numberService;
 
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateUtils.L_DATE_TIME_FORMAT,
-            LocaleContextHolder.getLocale());
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(DateUtils.L_DATE_TIME_FORMAT, LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
     @Override
     protected String addContent(final Document document, final Map<String, Object> model, final Locale locale,
@@ -365,7 +367,7 @@ public class OfferReportPdf extends ReportPdfView {
     }
 
     private String getStringFromDate(final Date date) {
-        return simpleDateFormat.format(date);
+        return dateTimeFormatter.format(Instant.ofEpochMilli(date.getTime()));
     }
 
     private String getOfferedDateOrWorkingDaysAfterOrder(final Entity offer, final Locale locale) {

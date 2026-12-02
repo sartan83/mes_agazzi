@@ -26,11 +26,13 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 import static com.google.common.base.Preconditions.checkState;
 
@@ -43,8 +45,8 @@ public class DeliveredProductLabelsReportPdf extends ReportPdfView {
 
     private static final String L_IDS = "ids";
 
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateUtils.L_DATE_FORMAT,
-            LocaleContextHolder.getLocale());
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(DateUtils.L_DATE_FORMAT, LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
     @Autowired
     private DataDefinitionService dataDefinitionService;
@@ -149,7 +151,7 @@ public class DeliveredProductLabelsReportPdf extends ReportPdfView {
 
         Date expirationDate = deliveredProduct.getDateField(DeliveredProductFields.EXPIRATION_DATE);
         if (expirationDate != null) {
-            barcodeTable.addCell(new Phrase(translationService.translate("deliveries.deliveredProductLabelsReport.report.expirationDate.label", locale) + " " + simpleDateFormat.format(expirationDate), FontUtils.getDejavuBold11Light()));
+            barcodeTable.addCell(new Phrase(translationService.translate("deliveries.deliveredProductLabelsReport.report.expirationDate.label", locale) + " " + dateTimeFormatter.format(Instant.ofEpochMilli(expirationDate.getTime())), FontUtils.getDejavuBold11Light()));
         }
         Entity delivery = deliveredProduct.getBelongsToField(DeliveredProductFields.DELIVERY);
 
