@@ -1,7 +1,8 @@
 package com.qcadoo.mes.cmmsMachineParts.reports;
 
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.HashMap;
 
@@ -22,25 +23,21 @@ public class WorkerCostsReportController {
     @Autowired
     private DataDefinitionService dataDefinitionService;
 
-    private static final SimpleDateFormat df = new SimpleDateFormat(DateUtils.L_DATE_FORMAT);
+    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern(DateUtils.L_DATE_FORMAT);
 
     @RequestMapping(value = "/cmmsMachineParts/workerCosts.xls", method = RequestMethod.GET)
     public ModelAndView generatePlannedEventsReport(@RequestParam("sourceCost") final Long sourceCost, @RequestParam("dateFrom") String dateFromString, @RequestParam("dateTo") String dateToString) {
-        try {
-            HashMap<String, Object> filtersMap = new HashMap<>();
+        HashMap<String, Object> filtersMap = new HashMap<>();
 
-            Date dateFrom = df.parse(dateFromString);
-            Date dateTo = df.parse(dateToString);
+        filtersMap.put(SourceCostReportFilterFields.FROM_DATE, parseDate(dateFromString));
+        filtersMap.put(SourceCostReportFilterFields.TO_DATE, parseDate(dateToString));
+        filtersMap.put(SourceCostReportFilterFields.SOURCE_COST, sourceCost);
 
-            filtersMap.put(SourceCostReportFilterFields.FROM_DATE, dateFrom);
-            filtersMap.put(SourceCostReportFilterFields.TO_DATE, dateTo);
-            filtersMap.put(SourceCostReportFilterFields.SOURCE_COST, sourceCost);
+        return new ModelAndView("workerCostsXlsView", "filtersMap", filtersMap);
+    }
 
-            return new ModelAndView("workerCostsXlsView", "filtersMap", filtersMap);
-        } catch (ParseException ex) {
-            throw new RuntimeException(ex);
-        }
-
+    private static Date parseDate(final String date) {
+        return Date.from(LocalDate.parse(date, DATE_FORMATTER).atStartOfDay(ZoneId.systemDefault()).toInstant());
     }
 
 }

@@ -32,9 +32,11 @@ import static com.qcadoo.mes.supplyNegotiations.constants.OfferFields.WORKING_DA
 import static com.qcadoo.mes.supplyNegotiations.constants.RequestForQuotationFields.*;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.List;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -86,8 +88,8 @@ public class RequestForQuotationReportPdf extends ReportPdfView {
     @Autowired
     private ParameterService parameterService;
 
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateUtils.L_DATE_TIME_FORMAT,
-            LocaleContextHolder.getLocale());
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(DateUtils.L_DATE_TIME_FORMAT, LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
     @Override
     protected String addContent(final Document document, final Map<String, Object> model, final Locale locale,
@@ -312,7 +314,7 @@ public class RequestForQuotationReportPdf extends ReportPdfView {
     }
 
     private String getStringFromDate(final Date date) {
-        return simpleDateFormat.format(date);
+        return dateTimeFormatter.format(Instant.ofEpochMilli(date.getTime()));
     }
 
     private String getOfferedDateOrWorkingDaysAfterOrder(final Entity requestForQuotation, final Locale locale) {

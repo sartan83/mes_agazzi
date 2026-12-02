@@ -420,8 +420,8 @@ public class OperationWorkTimeServiceTest {
         // when
         operationWorkTime = operationWorkTimeService.estimateTotalWorkTimeForTechnology(technology, operationRuns, true, true, false);
         // then
-        assertEquals(operationWorkTime.getLaborWorkTime(), new Integer(9750));
-        assertEquals(operationWorkTime.getMachineWorkTime(), new Integer(5130));
+        assertEquals(operationWorkTime.getLaborWorkTime(), Integer.valueOf(9750));
+        assertEquals(operationWorkTime.getMachineWorkTime(), Integer.valueOf(5130));
     }
 
     @Test
@@ -430,8 +430,8 @@ public class OperationWorkTimeServiceTest {
         operationWorkTime = operationWorkTimeService.estimateTotalWorkTimeForTechnology(technology, operationRuns, true, false,
                 false);
         // then
-        assertEquals(operationWorkTime.getLaborWorkTime(), new Integer(7890));
-        assertEquals(operationWorkTime.getMachineWorkTime(), new Integer(4215));
+        assertEquals(operationWorkTime.getLaborWorkTime(), Integer.valueOf(7890));
+        assertEquals(operationWorkTime.getMachineWorkTime(), Integer.valueOf(4215));
     }
 
     @Test
@@ -440,8 +440,8 @@ public class OperationWorkTimeServiceTest {
         operationWorkTime = operationWorkTimeService.estimateTotalWorkTimeForTechnology(technology, operationRuns, false, true,
                 false);
         // // then
-        assertEquals(operationWorkTime.getLaborWorkTime(), new Integer(6930));
-        assertEquals(operationWorkTime.getMachineWorkTime(), new Integer(2730));
+        assertEquals(operationWorkTime.getLaborWorkTime(), Integer.valueOf(6930));
+        assertEquals(operationWorkTime.getMachineWorkTime(), Integer.valueOf(2730));
     }
 
 }

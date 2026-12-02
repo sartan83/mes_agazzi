@@ -55,9 +55,11 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.*;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 
 import static com.google.common.base.Preconditions.checkState;
 
@@ -94,8 +96,8 @@ public class OrderReportPdf extends ReportPdfView {
     @Autowired
     private NumberService numberService;
 
-    private final SimpleDateFormat simpleDateFormat = new SimpleDateFormat(DateUtils.L_DATE_TIME_FORMAT,
-            LocaleContextHolder.getLocale());
+    private final DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern(DateUtils.L_DATE_TIME_FORMAT, LocaleContextHolder.getLocale())
+            .withZone(ZoneId.systemDefault());
 
     @Override
     protected String addContent(final Document document, final Map<String, Object> model, final Locale locale,
@@ -389,7 +391,7 @@ public class OrderReportPdf extends ReportPdfView {
     }
 
     public String getStringFromDate(final Date date) {
-        return simpleDateFormat.format(date);
+        return dateTimeFormatter.format(Instant.ofEpochMilli(date.getTime()));
     }
 
     public List<String> getUsedColumnsInOrderReport(final Entity delivery) {

@@ -19,9 +19,12 @@ This branch builds and runs on **JDK 17** only (see `MIGRATION_NOTES.md` and `PH
 
 - JDK: any OpenJDK 17 build (verified with OpenJDK 17.0.19); Maven 3.9.x (verified with 3.9.9). Both are pinned in
   `.tool-versions` for asdf/mise users.
-- Build: `mvn clean install` (add `-Ptomcat` to produce `mes-application/target/mes-application.zip`).
-- Run: unzip the package and start `bin/catalina.sh start` with `JAVA_HOME` pointing at JDK 17. The generated
-  `bin/setenv.sh` already contains the required `--add-opens` flags and the AspectJ 1.9 weaver agent. The JVM default
+- Build: `mvn clean install` (add `-Ptomcat` to produce `mes-application/target/mes-application.zip`). `.mvn/maven.config`
+  enables a parallel reactor (`-T1C`). Surefire uses `forkCount=${surefire.forkCount}` with `reuseForks=true`; the default
+  `1` is fastest together with `-T1C` (see `MIGRATION_NOTES.md`), use `-Dsurefire.forkCount=1C` for single-module runs.
+- Run: unzip the package (Apache Tomcat 9.0.x, `tomcat9.version`) and start `bin/catalina.sh start` with `JAVA_HOME`
+  pointing at JDK 17. The generated
+  `bin/setenv.sh` / `bin/setenv.bat` already contain the required `--add-opens` flags and the AspectJ 1.9 weaver agent. The JVM default
   locale must include a country (e.g. `LANG=en_US.UTF-8`), because the default currency is derived from it.
 
 ## Community vs Commercial version
