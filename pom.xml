@@ -66,7 +66,7 @@
         <maven.dependency.plugin.version>3.7.0</maven.dependency.plugin.version>
         <postgres.version>42.7.4</postgres.version>
         <tomcat9.version>9.0.124</tomcat9.version>
-        <surefire.forkCount>1C</surefire.forkCount>
+        <surefire.forkCount>1</surefire.forkCount>
         <mockito.version>3.12.4</mockito.version>
         <powermock.version>2.0.9</powermock.version>
         <jacoco.version>0.8.12</jacoco.version>

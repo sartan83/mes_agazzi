@@ -294,7 +294,7 @@ Production orders. Uses the PostgreSQL fixture described in Phase 3. Stills: [`d
 
 | Area | Change |
 |---|---|
-| Parallel build | `.mvn/maven.config` = `-T1C`; Surefire `forkCount=${surefire.forkCount}` (default `1C`), `reuseForks=true`. |
+| Parallel build | `.mvn/maven.config` = `-T1C`; Surefire `forkCount=${surefire.forkCount}`, `reuseForks=true`. Default `forkCount` is `1`: with `-T1C` the reactor already runs up to one module per core, and `1C` per module oversubscribes the CPU (see timings below). |
 | Plugins | `maven-war-plugin` 3.4.0, `maven-dependency-plugin` 3.7.0 pinned in `pluginManagement`; compiler `-Xlint:removal` with `showWarnings`. |
 | Annotations | `javax.annotation:javax.annotation-api:1.3.2` → `jakarta.annotation:jakarta.annotation-api:1.3.5` (same `javax.annotation` package). |
 | `mes-application` | duplicate `mes-plugins-deliveries-min-state` removed; `ehcache-core:2.3.1` → `net.sf.ehcache:ehcache:2.10.9.2`; `commons-fileupload` 1.2.2 → 1.5; PostgreSQL JDBC 42.3.3 → 42.7.4 (`postgres.version`). cglib stays on `cglib:cglib:3.3.0` + managed ASM 9.7.1 instead of `cglib-nodep` (its repackaged ASM 7.1 cannot read Java 17 class files). |
@@ -303,3 +303,14 @@ Production orders. Uses the PostgreSQL fixture described in Phase 3. Stills: [`d
 | Date formatting | shared `SimpleDateFormat` fields in PDF/XLS reports (`DeliveryReportPdf`, `OrderReportPdf`, `DeliveredProductLabelsReportPdf`, `OfferReportPdf`, `RequestForQuotationReportPdf`, `MaterialRequirementCoverage*ReportPdf*`, `PPSReportXlsService`) and the static ones in `SourceCostReportsListeners` / `WorkerCostsReportController` replaced by immutable `DateTimeFormatter`; unused field removed from `PalletNumberReportPdf`. |
 | Removed APIs | `-Xlint:removal` reported only `new Integer(int)` in `OperationWorkTimeServiceTest` (fixed). No `SecurityManager`, `Thread.stop`, `finalize()` or other boxed-constructor usage in the sources. |
 | Tiles 2.2.2 / YUI Compressor 2.3.6 | kept. Tiles renders the login and application pages on Tomcat 9 / JDK 17. No MES source calls YUI Compressor directly; it is packaged for the Qcadoo view layer and the WAR boots with it. |
+
+### Build timings (`mvn clean install`, 58 modules, 841 tests, JDK 17, 8 cores, warm `~/.m2`)
+
+| Reactor | Surefire `forkCount` | Wall clock |
+|---|---|---|
+| `-T 1` | `1` | 2:21 min |
+| `-T 1` | `1C` | 3:43 min |
+| `-T 1C` | `1C` | 2:31 min |
+| **`-T 1C`** | **`1`** (default) | **1:49 min** |
+
+The longest inter-module dependency chain is 14 of 56 plugin modules, so the reactor cannot use all 8 threads for the whole build.
