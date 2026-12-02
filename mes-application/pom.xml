@@ -227,8 +227,8 @@
         </dependency>
         <dependency>
             <groupId>net.sf.ehcache</groupId>
-            <artifactId>ehcache-core</artifactId>
-            <version>2.3.1</version>
+            <artifactId>ehcache</artifactId>
+            <version>2.10.9.2</version>
         </dependency>
         <dependency>
             <groupId>org.apache.tiles</groupId>
@@ -248,7 +248,7 @@
         <dependency>
             <groupId>commons-fileupload</groupId>
             <artifactId>commons-fileupload</artifactId>
-            <version>1.2.2</version>
+            <version>1.5</version>
         </dependency>
         <dependency>
             <groupId>com.yahoo.platform.yui</groupId>
@@ -360,12 +360,6 @@
             <artifactId>mes-plugins-email-notifications</artifactId>
             <version>${project.version}</version>
         </dependency>
-
-        <dependency>
-            <groupId>com.qcadoo.mes</groupId>
-            <artifactId>mes-plugins-deliveries-min-state</artifactId>
-            <version>${project.version}</version>
-        </dependency>
     </dependencies>
     <build>
         <plugins>
@@ -429,6 +423,30 @@
                         </executions>
                     </plugin>
                     <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-dependency-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>download-tomcat9</id>
+                                <phase>prepare-package</phase>
+                                <goals>
+                                    <goal>copy</goal>
+                                </goals>
+                                <configuration>
+                                    <artifactItems>
+                                        <artifactItem>
+                                            <groupId>org.apache.tomcat</groupId>
+                                            <artifactId>tomcat</artifactId>
+                                            <version>${tomcat9.version}</version>
+                                            <type>tar.gz</type>
+                                        </artifactItem>
+                                    </artifactItems>
+                                    <outputDirectory>${project.build.directory}/tomcat9</outputDirectory>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
                         <artifactId>maven-antrun-plugin</artifactId>
                         <version>${maven.antrun.plugin.version}</version>
                         <executions>
@@ -438,10 +456,30 @@
                                 <configuration>
                                     <target>
                                         <property name="tomcat.dir" value="${basedir}/target/tomcat-archiver/${project.artifactId}"/>
-                                        <replaceregexp file="${tomcat.dir}/bin/setenv.sh"
-                                                       match="aspectjweaver-[0-9.]+\.jar"
-                                                       replace="aspectjweaver-${aspectj.version}.jar" byline="true"/>
+                                        <property name="tomcat9.dir" value="${project.build.directory}/tomcat9/apache-tomcat-${tomcat9.version}"/>
+                                        <untar src="${project.build.directory}/tomcat9/tomcat-${tomcat9.version}.tar.gz"
+                                               dest="${project.build.directory}/tomcat9" compression="gzip"/>
+                                        <delete>
+                                            <fileset dir="${tomcat.dir}/lib" includes="*.jar"
+                                                     excludes="aspectjweaver-*.jar,postgresql-*.jar"/>
+                                            <fileset dir="${tomcat.dir}/bin" excludes="setenv.sh,setenv.bat"/>
+                                        </delete>
+                                        <copy todir="${tomcat.dir}/lib">
+                                            <fileset dir="${tomcat9.dir}/lib" includes="*.jar"/>
+                                        </copy>
+                                        <copy todir="${tomcat.dir}/bin">
+                                            <fileset dir="${tomcat9.dir}/bin" excludes="setenv.*"/>
+                                        </copy>
+                                        <copy todir="${tomcat.dir}" overwrite="true">
+                                            <fileset dir="${tomcat9.dir}" includes="LICENSE,NOTICE,RELEASE-NOTES"/>
+                                        </copy>
+                                        <replaceregexp match="aspectjweaver-[0-9.]+\.jar"
+                                                       replace="aspectjweaver-${aspectj.version}.jar" byline="true">
+                                            <fileset dir="${tomcat.dir}/bin" includes="setenv.sh,setenv.bat"/>
+                                        </replaceregexp>
                                         <echo file="${tomcat.dir}/bin/setenv.sh" append="true">JAVA_OPTS="$JAVA_OPTS ${jdk17.opens}"
+</echo>
+                                        <echo file="${tomcat.dir}/bin/setenv.bat" append="true">set "JAVA_OPTS=%JAVA_OPTS% ${jdk17.opens}"
 </echo>
                                         <zip destfile="${basedir}/target/${project.artifactId}.zip">
                                             <zipfileset dir="${tomcat.dir}" excludes="**/*.sh,**/*.bat"/>
